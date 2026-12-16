@@ -46,7 +46,7 @@ function renderTop() {
   if (G.sapatos && G.sapatos.active) parts.push(chip('👠 ' + G.sapatos.beats + '/3', 'good', 'Batidas dos Sapatos de Prata'));
   const m = G.missions.find(x => x.rolo === r + 1);
   if (m) parts.push(chip('🎯 ' + esc(cname(m.id)) + (m.status === 'cumprida' ? ' ✔' : m.status === 'falhou' ? ' ✘' : ''), m.status === 'cumprida' ? 'good' : m.status === 'falhou' ? 'bad' : 'mission', C[m.id].text));
-  if (NET.role === 'host') parts.push(chip('🌐 ' + NET.conns.filter(c => c.open).length, '', 'Amigos conectados na sala ' + NET.code));
+  if (NET.role === 'host') parts.push(chip('🌐 ' + NET.conns.filter(c => c.open).length, '', 'Amigos conectados na sala ' + NET.code + '. Para remover alguém, abra 🔎.'));
   if (NET.role === 'client' && !(NET.conn && NET.conn.open)) parts.push(chip('⚠ Sem conexão', 'hot'));
   if (NET.role === 'client' && !G.heroes.some(isMine)) parts.push(chip('👀 Assistindo', 'hot'));
   $('#topinfo').innerHTML = parts.join('');
@@ -68,6 +68,7 @@ function renderInfo() {
   if (G.sapatos) line('👠 Sapatos', esc(G.heroes[G.sapatos.holder].name) + (G.sapatos.active ? '' : ' (dormindo)'));
   [['coragem', '🦁 Coragem'], ['coracao', '❤️ Coração'], ['cerebro', '🧠 Cérebro']].forEach(([k, n]) => { if (G.dons[k] !== null) line(n, esc(G.heroes[G.dons[k]].name)); });
   if (NET.role !== 'local') line('🌐 Sala', esc(NET.role === 'host' ? NET.code : NET.joinCode));
+  if (NET.role === 'host') { b.appendChild(el('h3', '', 'Pessoas na sala')); b.appendChild(listaPessoas()); }
   if (G.missions.length) b.appendChild(el('h3', '', 'Missões'));
   G.missions.forEach(m => b.appendChild(el('div', 'imission ' + m.status, '<b>Rolo ' + m.rolo + ' · ' + esc(cname(m.id)) + (m.status === 'cumprida' ? ' ✔' : m.status === 'falhou' ? ' ✘' : '') + '</b><br>' + esc(C[m.id].text))));
   if (G.cofre.length) {

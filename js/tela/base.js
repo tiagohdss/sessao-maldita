@@ -10,7 +10,7 @@ let seq = 0;
 const flashes = {};          // chave -> expira em
 let logOpen = false;
 // rede: 'local' (um PC só), 'host' (anfitrião, roda as regras) ou 'client' (convidado)
-const NET = { role: 'local', peer: null, conns: [], code: null, conn: null, myName: '', joinCode: '', left: [], advance: false, auto: true, voltas: 0, espera: false };
+const NET = { role: 'local', peer: null, conns: [], code: null, conn: null, myName: '', joinCode: '', left: [], fora: [], advance: false, auto: true, voltas: 0, espera: false };
 const isClient = () => NET.role === 'client';
 
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }

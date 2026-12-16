@@ -19,6 +19,7 @@ function hostRoom() {
   peer.on('connection', conn => {
     conn.on('open', () => {
       const md = conn.metadata || {};
+      if (md.token && NET.fora.some(x => x.token === md.token)) { mandarEmbora(conn); return; }   // foi removido desta sala
       // a mesma pessoa voltando: troca a conexão antiga pela nova
       const old = NET.conns.find(c => md.token && c.metadata.token === md.token);
       if (old) { NET.conns.splice(NET.conns.indexOf(old), 1); try { old.close(); } catch (e) { } }
@@ -56,6 +57,38 @@ function hostRoom() {
   });
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) { } });
 }
+/* ---------- o anfitrião remove alguém ---------- */
+function mandarEmbora(conn) {   // avisa antes de fechar, para o aparelho da pessoa não tentar voltar sozinho
+  try { conn.send({ type: 'fora' }); } catch (e) { }
+  setTimeout(() => { try { conn.close(); } catch (e) { } }, 500);
+}
+function removerDaSala(conn) {
+  const i = NET.conns.indexOf(conn); if (NET.role !== 'host' || i < 0) return;
+  const { name, token } = conn.metadata;
+  if (!confirm('Remover ' + name + ' da sala?' + (G ? ' O herói dessa pessoa fica com você.' : ''))) return;
+  if (NET.conns.indexOf(conn) < 0) return;
+  NET.conns.splice(NET.conns.indexOf(conn), 1);
+  if (token) NET.fora.push({ name, token });
+  mandarEmbora(conn);
+  if (G) { NET.left.push(name); log('🌐 ' + name + ' foi removido(a) da sala.', 'warn'); refreshModal(); }
+  else { unseatGuest(name); renderSetup(); }
+  showToast(name + ' saiu da sala', 1500);
+}
+// lista de quem está na sala, com o botão de remover, e de quem foi removido, para deixar voltar
+function listaPessoas() {
+  const box = el('div', 'pessoas'), on = NET.conns.filter(c => c.open);
+  on.forEach(c => {
+    const p = el('span', 'pessoa', '<b>' + esc(c.metadata.name) + '</b>'), b = el('button', 'btn small tirar', '✖ Remover');
+    b.setAttribute('aria-label', 'Remover ' + c.metadata.name + ' da sala');
+    b.addEventListener('click', () => removerDaSala(c)); p.appendChild(b); box.appendChild(p);
+  });
+  if (!on.length) box.appendChild(el('span', '', 'Ninguém conectado no momento.'));
+  NET.fora.forEach(x => {
+    const p = el('span', 'pessoa fora', '🚫 ' + esc(x.name)), b = el('button', 'btn small ghost', 'Deixar voltar');
+    b.addEventListener('click', () => { NET.fora = NET.fora.filter(y => y !== x); if (G) render(); else renderSetup(); }); p.appendChild(b); box.appendChild(p);
+  });
+  return box;
+}
 function joinRoom(code, name) {
   code = String(code || '').trim().toUpperCase();
   name = String(name || '').trim().slice(0, 18) || 'Amigo';
@@ -77,6 +110,10 @@ function joinRoom(code, name) {
       if (conn !== NET.conn) return;
       NET.espera = false;
       d = unwire(conn, d); if (!d) return;
+      if (d.type === 'fora') {
+        NET.conn = null; document.querySelectorAll('.folha, .zoomlayer').forEach(x => x.remove());
+        showWait('O anfitrião removeu você da sala.'); return;
+      }
       if (d.type === 'you') NET.myName = d.name;
       else if (d.type === 'state') { NET.voltas = 0; applyState(d); }
       else if (d.type === 'lobby' && d.S) { Object.assign(S, d.S); renderLobby(); }

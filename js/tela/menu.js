@@ -83,8 +83,9 @@ function renderSetup() {
   if (NET.role === 'host') {
     const names = NET.conns.filter(c => c.open).map(c => esc(c.metadata && c.metadata.name || 'convidado'));
     sec0.appendChild(el('div', 'room', 'Sala criada! Passe este código para os amigos: <span class="code">' + NET.code + '</span> <button class="btn small" id="copyCode">📋 Copiar</button>' +
-      '<div class="connected">Conectados: <b>' + (names.length ? names.join(', ') : 'ninguém ainda… esperando os amigos') + '</b></div>' +
+      '<div class="connected">Conectados: <b>' + (names.length ? names.length : 'ninguém ainda… esperando os amigos') + '</b></div>' +
       '' + (NA_WEB ? '<button class="btn small gold" id="convite">📲 Mandar convite</button><br>' : '') + '<small>' + (NA_WEB ? 'Quem abrir o convite já cai com o código preenchido.' : 'Os amigos abrem o jogo, tocam em "Entrar na sala" e digitam o código.') + ' Você escolhe o filme e o modo; <b>cada um escolhe o próprio herói no aparelho dele</b>. Você é o <b>Jogador 1</b>.</small>'));
+    if (names.length || NET.fora.length) sec0.querySelector('.connected').appendChild(listaPessoas());
     const rb = el('button', 'opt' + (S.restrict ? ' sel' : ''), (S.restrict ? '☑' : '☐') + ' Cada jogador só clica no próprio herói');
     rb.title = 'Vale durante a partida. Heróis de quem não está conectado ficam com o anfitrião.';
     rb.addEventListener('click', () => { S.restrict = !S.restrict; renderSetup(); });

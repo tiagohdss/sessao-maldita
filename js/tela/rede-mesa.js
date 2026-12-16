@@ -47,6 +47,6 @@ function applyState(d) {
   G = s; P = d.P;
   showScreen('game');
   render(); baixarCartas();
-  if (d.M) { if (!shownModal || shownModal.seq !== d.M.seq) showModalView(d.M); }
+  if (d.M) { if (!shownModal || shownModal.seq !== d.M.seq) showModalView(d.M); else pintaProntos(d.M); }
   else hideModalView();
 }

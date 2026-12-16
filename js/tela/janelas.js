@@ -14,23 +14,55 @@ function modal(build, cls) {
     const first = box.querySelector('button'); if (first) first.focus();
   });
 }
-/* Janelas sincronizadas: aparecem em todos os PCs; qualquer um pode fechar */
+/* Janelas sincronizadas: aparecem em todos os PCs; qualquer um pode fechar, menos as de leitura (início, Seladas e
+   troca de Rolo), que online só fecham quando todos confirmam */
 let MOD = null;          // anfitrião: { M, res }
 let shownModal = null;   // { seq, el }
 function syncedModal(M) {
   M.seq = ++seq; M.restrict = restrictOn();
+  if (['story', 'sealed', 'rolo'].includes(M.kind) && quemConfirma().length > 1) { M.todos = quemConfirma(); M.ok = []; }
   return new Promise(res => { MOD = { M, res }; showModalView(M); broadcastNow(); });
 }
 function closeSynced(i) {
   if (!MOD) return;
   const r = MOD.res; MOD = null; hideModalView(); broadcastNow(); r(i);
 }
+/* ---------- esperar todo mundo ler ---------- */
+// o anfitrião e os convidados conectados que têm herói (quem só assiste não segura o jogo)
+function quemConfirma() {
+  if (NET.role !== 'host') return [];
+  return [hostName()].concat(connectedNames().filter(n => G.heroes.some(h => h.player === n)));
+}
+const botaoSeguir = M => M.buttons.findIndex(b => !b.local);
+function confirmarLeitura(nome) {
+  const M = MOD.M; if (!M.todos.includes(nome) || M.ok.includes(nome)) return;
+  M.ok.push(nome); conferirProntos();
+}
+function conferirProntos() {   // também quando alguém cai, volta ou é removido
+  if (!MOD || !MOD.M.todos) return;
+  const M = MOD.M; M.todos = quemConfirma();
+  if (M.todos.every(n => M.ok.includes(n))) closeSynced(botaoSeguir(M));
+  else { pintaProntos(M); broadcastNow(); }
+}
+function pintaProntos(M) {   // muda só o rodapé: quem está lendo não perde o lugar
+  if (!M.todos || !shownModal || shownModal.seq !== M.seq) return;
+  const eu = isClient() ? NET.myName : hostName(), ok = M.ok.includes(eu), falta = M.todos.filter(n => !M.ok.includes(n));
+  const x = shownModal.el.querySelector('.prontos'), bt = shownModal.el.querySelector('.seguir');
+  x.innerHTML = '<b>Todos precisam confirmar (' + M.ok.length + ' de ' + M.todos.length + ')</b>' + M.todos.map(n => '<span class="' + (M.ok.includes(n) ? 'ok' : '') + '">' + (M.ok.includes(n) ? '✔ ' : '⏳ ') + esc(n) + '</span>').join('');
+  bt.disabled = ok || !M.todos.includes(eu);
+  bt.textContent = ok ? '✔ Pronto! Esperando os outros…' : M.todos.includes(eu) ? M.buttons[botaoSeguir(M)].label : '👀 Esperando os jogadores…';
+  if (!isClient() && ok && falta.length) {   // alguém largou o celular: só o anfitrião pode seguir
+    const f = el('button', 'btn small ghost', 'Continuar sem esperar');
+    f.addEventListener('click', () => { if (confirm('Continuar sem esperar ' + falta.join(', ') + '?') && MOD && MOD.M.seq === M.seq) closeSynced(botaoSeguir(M)); });
+    x.appendChild(f);
+  }
+}
 // alguém caiu ou voltou: quem pode clicar na janela aberta muda (o anfitrião cobre quem está fora)
-function refreshModal() { if (MOD && shownModal && MOD.M.buttons.some(b => b.owner)) showModalView(MOD.M); }
+function refreshModal() { conferirProntos(); if (MOD && shownModal && MOD.M.buttons.some(b => b.owner)) showModalView(MOD.M); }
 function hideModalView() { if (shownModal) { shownModal.el.remove(); shownModal = null; } }
 function showModalView(M) {
   hideModalView(); preview(null);
-  const m = el('div', 'modal ' + ({ card: 'cardm', sealed: 'sealedm', story: 'storym', end: 'endm ' + (M.win ? 'win' : 'lose') }[M.kind] || '') + (M.title === 'FASE 2!' ? ' fase2m' : /CHEFÃO/.test(M.title || '') ? ' chefem' : ''));
+  const m = el('div', 'modal ' + ({ card: 'cardm', sealed: 'sealedm', story: 'storym', rolo: 'storym', end: 'endm ' + (M.win ? 'win' : 'lose') }[M.kind] || '') + (M.title === 'FASE 2!' ? ' fase2m' : /CHEFÃO/.test(M.title || '') ? ' chefem' : ''));
   const box = el('div', 'mbox'); m.appendChild(box);
   const wrap = el('div', 'mcard');
   const img = (id) => wrap.appendChild(Object.assign(el('img', 'big'), { src: C[id].img }));
@@ -47,6 +79,11 @@ function showModalView(M) {
     box.appendChild(el('div', 'mtitle', '🎬 ' + esc(G.film.name)));
     img(G.film.cover);
     wrap.appendChild(el('div', 'mtext story', G.film.story.map(p => '<p>' + esc(p) + '</p>').join('') + '<p class="setupsum">' + esc(setupSummary()) + '</p>'));
+  } else if (M.kind === 'rolo') {
+    box.appendChild(el('div', 'mtitle', '🎞️ ROLO ' + (G.roloIdx + 1) + ' DE 3'));
+    img(G.film.cover);
+    const mi = G.missions.find(x => x.rolo === G.roloIdx + 1);
+    wrap.appendChild(el('div', 'mtext story', '<p>O chefão caiu, as criaturas fugiram e todos curaram 2 ❤.</p><p>' + (G.roloIdx === 2 ? 'Este é o último Rolo da Fita.' : 'A Fita continua…') + ' Todos prontos?</p>' + (mi ? '<p><b>🎯 Missão: ' + esc(cname(mi.id)) + '</b><br>' + esc(C[mi.id].text) + '</p>' : '')));
   } else if (M.kind === 'end') {
     box.appendChild(el('div', 'mtitle ' + (M.win ? 'win' : 'lose'), M.win ? '🏆 VITÓRIA!' : '💀 A FITA VENCEU'));
     if (M.card) img(M.card);
@@ -54,8 +91,9 @@ function showModalView(M) {
   }
   box.appendChild(wrap);
   const btns = el('div', 'pbtns');
+  if (M.todos) btns.appendChild(el('div', 'prontos'));
   M.buttons.forEach((b, i) => {
-    const bt = el('button', 'btn ' + (b.style || ''), esc(b.label));
+    const bt = el('button', 'btn ' + (b.style || '') + (b.local ? '' : ' seguir'), esc(b.label));
     if (b.local === 'rules') bt.addEventListener('click', rules);
     else if (canMe(b.owner, M.restrict)) bt.addEventListener('click', () => act({ t: 'modal', i, s: M.seq }));
     else { bt.disabled = true; bt.title = 'Só ' + (b.owner || 'o anfitrião') + ' pode clicar aqui'; if (b.owner) bt.innerHTML = esc(b.label) + '<small> ⏳ ' + esc(b.owner) + ' decide</small>'; }
@@ -64,7 +102,7 @@ function showModalView(M) {
   box.appendChild(btns);
   if (M.kind === 'end' && isClient()) box.appendChild(el('div', 'pwait', '⏳ Esperando o anfitrião: jogar de novo ou voltar à sala.'));
   document.body.appendChild(m);
-  shownModal = { seq: M.seq, el: m };
+  shownModal = { seq: M.seq, el: m }; pintaProntos(M);
 }
 async function showCard(id, title, text, opts) {
   const list = opts && opts.length ? opts : [{ label: 'Continuar', value: true }];
@@ -76,6 +114,10 @@ function showSealed(id) {
 }
 function story() {
   return syncedModal({ kind: 'story', buttons: [{ label: '📜 Ver as regras', style: 'ghost', local: 'rules' }, { label: '▶ Apagar as luzes e começar', style: 'gold' }] });
+}
+// troca de Rolo sem Carta Selada: online, uma janela para ninguém ser pego no meio da leitura
+async function trocaRolo() {
+  if (quemConfirma().length > 1) await syncedModal({ kind: 'rolo', buttons: [{ label: '📜 Ver as regras', style: 'ghost', local: 'rules' }, { label: '▶ Começar o Rolo ' + (G.roloIdx + 1), style: 'gold' }] });
 }
 function setupSummary() {
   const d = { primeira: 'Primeira Sessão (3 Ações)', normal: 'Normal (2 Ações)', pesadelo: 'Pesadelo (1 Ação, chefões +1 ❤ por jogador)' }[G.opt.diff];
@@ -114,7 +156,7 @@ function rules() {
     '<li><b>COMPRE</b> 1 Ação se tiver menos de 3 na mão. Limite de mão: 3.</li></ol>';
   h += '<h3>Tinta e Borrão</h3><p>Chegou a 0 ❤? Você <b>desmaia</b>: ganha 2 gotas de Tinta e volta com a Vida cheia. Com <b>5 gotas</b> vira <b>Borrão</b>: descarta a mão e passa a jogar pela Fita (revela cartas e escolhe quem leva o Susto). Se alguém tirar suas gotas até ficar com 3 ou menos, você volta.</p>';
   h += '<h3>Reações (cartas rosa)</h3><p>Podem ser jogadas fora do seu turno, quando o jogo perguntar. <b>Só quem tem a carta decide se usa</b>: o ataque espera a resposta dele, e ninguém pode recusar no lugar do outro. O mesmo vale para o Guarda-Costas do Bolacha' + ((G ? G.opt : S).mirim.desmaio ? ' (caído, ele não pode usar)' : '') + '.</p>';
-  h += '<h3>Fim de um Rolo</h3><p>Quando um chefão cai: as criaturas fogem, todos curam 2 ❤ e abre-se uma <b>Carta Selada</b> quando o jogo mandar. Chefões entram na <b>Fase 2</b> com metade da Vida.</p>';
+  h += '<h3>Fim de um Rolo</h3><p>Quando um chefão cai: as criaturas fogem, todos curam 2 ❤ e abre-se uma <b>Carta Selada</b> quando o jogo mandar. Online, o início, as Seladas e a troca de Rolo só continuam quando <b>todos confirmam</b>. Chefões entram na <b>Fase 2</b> com metade da Vida.</p>';
   h += '<h3>Ajustes pelo nº de jogadores</h3><p>Chefão: Vida = coração × nº de heróis' + (f === FILMS.sh ? ' (com 4/5/6 jogadores, coração +1/+2/+3)' : ' (5-6 jogadores: coração +1)') + '. ' +
     (f === FILMS.sh ? 'Criaturas com 4+ jogadores: +1 ❤.' : 'Criaturas com 4+ jogadores: +1 de ataque; com 5-6: +1 ❤.') + '</p>';
   if (f.missions) h += '<h3>Missões</h3><ul>' + f.missions.map(m => '<li><b>Rolo ' + C[m].rolo + ' — ' + esc(C[m].name) + ':</b> ' + esc(C[m].text) + '</li>').join('') + '</ul>';

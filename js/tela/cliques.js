@@ -58,7 +58,7 @@ function handleAct(a, from) {
   const ok = (owner) => !restrictOn() || allowed(owner, me, isHost);
   if (a.t === 'mudo') { if (G) mudoInk(a.i); return; }
   if (a.t === 'modal') {
-    if (MOD && MOD.M.seq === a.s) { const b = MOD.M.buttons[a.i]; if (b && ok(b.owner)) closeSynced(a.i); }
+    if (MOD && MOD.M.seq === a.s) { const b = MOD.M.buttons[a.i]; if (b && !b.local && MOD.M.todos) confirmarLeitura(me); else if (b && ok(b.owner)) closeSynced(a.i); }
     return;
   }
   if (!pending || !P || a.s !== P.seq) return;          // clique atrasado: ignora

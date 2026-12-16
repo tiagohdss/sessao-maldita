@@ -229,6 +229,7 @@ async function endTurnDiscard(h) {
 }
 
 async function endRolo(h, c, r) {
+  const lidas = Object.keys(G.sealedRead).length;
   if (G.stage.length) { log('As criaturas que restavam fogem do Palco.'); G.stage.forEach(i => G.discard.push(i.id)); G.stage = []; }
   await missionsOnFall(r, h); // vale a Vida do momento em que o chefão caiu
   log('Fim do Rolo ' + (r + 1) + '! Todos os heróis curam 2 ❤.', 'big');
@@ -245,6 +246,7 @@ async function endRolo(h, c, r) {
   G.roloIdx++;
   log('Começa o Rolo ' + (G.roloIdx + 1) + '!', 'big');
   if (G.roloIdx === 2) await readSelada('rolo3');
+  if (Object.keys(G.sealedRead).length === lidas) { UI.render(); await UI.trocaRolo(); }   // sem Selada nesta troca
   UI.render();
 }
 

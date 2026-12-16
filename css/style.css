@@ -515,3 +515,6 @@ pre.err { white-space: pre-wrap; font-size: 12px; background: #000; padding: 10p
 .pessoas { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; font-size: 15px; line-height: 1.3; }
 .pessoa { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 5px 4px 12px; border: 1px solid var(--line); border-radius: 18px; background: #0006; } .pessoa b { overflow-wrap: anywhere; }
 .pessoa .btn { border-radius: 14px; white-space: nowrap; } .pessoa .tirar { background: #6e1f18; border-color: #b4483c; color: #fff; } .pessoa.fora { opacity: .75; }
+
+/* ---------- versão e botão de atualizar ---------- */
+#versao { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 13px; } #versao.nova { color: var(--gold2); font-weight: 800; font-size: 15px; }

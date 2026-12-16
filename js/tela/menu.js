@@ -76,7 +76,8 @@ function renderSetup() {
   const foc = document.activeElement && document.activeElement.dataset.p, pos = foc !== undefined ? document.activeElement.selectionStart : 0;
   const root = $('#setup'); root.innerHTML = '';
   const head = el('div', 'shead', '<h1>SESSÃO MALDITA</h1><div class="tag">o jogo de cartas cooperativo — versão digital</div>');
-  root.appendChild(head);
+  if (NA_WEB) head.appendChild(Object.assign(el('div'), { id: 'versao' }));
+  root.appendChild(head); pintarVersao();
 
   // jogar online
   const sec0 = el('div', 'ssec online', '<h2>🌐 Jogar online (cada um no seu PC ou celular)</h2>');

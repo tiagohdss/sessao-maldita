@@ -44,7 +44,11 @@ function enemyBox(e, isBoss) {
 function runQuick() {
   if (!quick || !P || P.seq === quick.s) return;
   const q = quick; quick = null;
-  if (P.pickEnemy.includes(q.uid) && canMe(P.owner)) { const s = P.seq; setTimeout(() => act({ t: 'enemy', uid: q.uid, s }), 0); }
+  if (!canMe(P.owner)) return;
+  const s = P.seq, lado = q.lado ? P.options.findIndex(o => o.label.startsWith(q.lado)) : -1;
+  if (lado >= 0) { quick = { uid: q.uid, hero: q.hero, s }; setTimeout(() => act({ t: 'opt', i: lado, s }), 0); }   // carta de dois lados: o alvo já diz qual
+  else if (P.pickEnemy.includes(q.uid)) setTimeout(() => act({ t: 'enemy', uid: q.uid, s }), 0);
+  else if (P.pickHero.includes(q.hero)) setTimeout(() => act({ t: 'hero', i: q.hero, s }), 0);
 }
 
 // carta que acabou de entrar: sai da pilha e vira. A hora de chegada fica guardada, para a animação continuar se a mesa for redesenhada no meio

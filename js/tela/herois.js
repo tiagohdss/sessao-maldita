@@ -9,7 +9,7 @@ function handCard(h, k, i, n, spread) {
   const pickHand = mine && P.pickHand && P.pickHand.hero === h.i && P.pickHand.cards.includes(k);
   const playable = mine && P.playable && P.playable.hero === h.i && P.playable.cards.includes(k);
   const ro = P ? P.options.findIndex(o => o.card === k && o.hero === h.i && canMe(o.owner)) : -1;
-  const im = cardImg(k, 'hc' + (pickHand ? ' pickable' : '') + (playable ? ' playable' : '') + (ro >= 0 ? ' react' : ''));
+  const im = cardImg(k, 'hc' + (pickHand ? ' pickable' : '') + (playable ? ' playable arrasta' : '') + (ro >= 0 ? ' react' : ''));
   if (escolhida && P && P.playable && P.seq !== escolhida.s) escolhida = null;   // voltou ao turno normal
   if (escolhida && P && mine && P.seq !== escolhida.s && escolhida.k === k && escolhida.h === h.i) im.classList.add('escolhida');
   const mid = i - (n - 1) / 2;
@@ -37,7 +37,7 @@ function heroBadges(h) {
 function heroBox(h, big) {
   const pick = !!(P && P.pickHero.includes(h.i)) && canMe(P.owner);
   const mine = NET.role !== 'local' && isMine(h);
-  const box = el('div', 'hero ' + (big ? 'eu' : 'mate') + (mine ? ' meu' : '') + (G.cur === h ? ' current' : '') + (h.borrao ? ' borrao' : '') + (pick ? ' pickable' : '') + (h.trap ? ' trapped' : '') + (h.down ? ' down' : '') + (G.aim && G.aim.hero === h.i ? ' alvo' : ''));
+  const box = el('div', 'hero ' + (big ? 'eu' : 'mate') + (big && P && P.playable && P.playable.hero === h.i && attackOpt() >= 0 ? ' arrasta' : '') + (mine ? ' meu' : '') + (G.cur === h ? ' current' : '') + (h.borrao ? ' borrao' : '') + (pick ? ' pickable' : '') + (h.trap ? ' trapped' : '') + (h.down ? ' down' : '') + (G.aim && G.aim.hero === h.i ? ' alvo' : ''));
   box.dataset.hero = h.i;
   const f = flashes['h' + h.i];
   if (f && f.t > Date.now()) box.classList.add('hit');

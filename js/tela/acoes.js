@@ -11,8 +11,8 @@ function renderPrompt() {
   const opts = s.options.map((o, i) => ({ o, i })).filter(x => canMe(x.o.owner));
   if (main && mine) {
     const todo = [];
-    if (opts.some(x => x.o.kind === 'attack')) todo.push('clique num monstro para atacar');
-    if (s.playable.cards.length) todo.push('jogue uma carta azul');
+    if (opts.some(x => x.o.kind === 'attack')) todo.push('clique num monstro para atacar (ou arraste seu herói até ele)');
+    if (s.playable.cards.length) todo.push('arraste uma carta azul até o alvo');
     if (opts.some(x => x.o.kind === 'ability')) todo.push('use um poder');
     const t = todo.join(', '); const hn = G.heroes[s.playable.hero];
     txt.innerHTML = '<div class="ptitle">' + (NET.role === 'local' ? 'Vez de ' + esc(hn.name) : isMine(hn) ? 'Sua vez!' : 'Você joga por ' + esc(hn.name)) + '</div><div class="ptxt">' + (t ? t[0].toUpperCase() + t.slice(1) + '.' : 'Nada mais a fazer: termine o turno.') + '</div>';
@@ -42,7 +42,7 @@ function renderPrompt() {
   opts.forEach(({ o, i }) => {
     if (CEL() && main && o.kind === 'ability' && o.hero === me.i && PODER[me.key].includes(o.abil === 'fiapoPe' ? 'pe' : o.abil)) return;   // no celular o poder é usado no quadrinho dele, ao lado do herói
     let label = esc(o.label.replace(' (' + me.name + ')', '')), cls = o.style || '';
-    if (main && o.kind === 'attack') { cls += ' round atk'; label = '<i>👊</i>Atacar<small>⚔ ' + esc((o.label.match(/\((\d+)\)/) || [])[1] || '') + esc((o.label.match(/×\d+/) || [''])[0]) + '</small>'; }
+    if (main && o.kind === 'attack') { cls += ' round atk arrasta'; label = '<i>👊</i>Atacar<small>⚔ ' + esc((o.label.match(/\((\d+)\)/) || [])[1] || '') + esc((o.label.match(/×\d+/) || [''])[0]) + '</small>'; }
     if (main && o.kind === 'end') { cls += ' round fim'; label = 'Passar<small>a vez ➜</small>'; }
     const b = el('button', 'btn ' + cls, label);
     if (main && o.kind === 'end') b.title = 'Termina o turno e compra 1 Ação (se tiver menos de 3)';

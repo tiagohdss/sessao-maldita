@@ -1,0 +1,110 @@
+/* Sessão Maldita — celular. Só vale com a classe "cel" no body (posta por js/tela/toque.js): o PC não muda.
+   cel-p = em pé · cel-d = deitado */
+.cel { -webkit-tap-highlight-color: transparent; }
+.cel #game { height: 100vh; height: 100dvh; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.cel img { -webkit-touch-callout: none; }
+.cel .btn { min-height: 38px; }
+
+/* ---------- em pé: colegas, Palco, o que fazer, eu, mão ---------- */
+.cel-p #game { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; --hc: clamp(66px, min(23vw, 13vh), 130px); }
+/* ---------- deitado: Palco à esquerda; eu e as decisões à direita ---------- */
+.cel-d #game { grid-template-columns: minmax(0, 1fr) clamp(250px, 37vw, 350px); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "table prompt" "table mine"; --hc: clamp(56px, 22vh, 96px); }
+.cel-d #top { grid-area: top; } .cel-d #table { grid-area: table; } .cel-d #prompt { grid-area: prompt; } .cel-d #mine { grid-area: mine; }
+
+.cel #top { padding: 3px 6px; gap: 4px; min-height: 38px; } .cel-p #top { padding-top: max(3px, env(safe-area-inset-top)); }
+.cel #topinfo { overflow-x: auto; scrollbar-width: none; gap: 4px; min-width: 0; } .cel #topinfo::-webkit-scrollbar { display: none; }
+.cel .filmname { font-size: 13px; max-width: 92px; overflow: hidden; text-overflow: ellipsis; margin: 0; flex-shrink: 0; } .cel .chip, .cel .reels { flex-shrink: 0; } .cel .chip { font-size: 11.5px; padding: 2px 7px; }
+.cel .reels { font-size: 0; } .cel .tbtns { gap: 3px; } .cel .tbtns .btn { font-size: 15px; padding: 0; width: 33px; min-height: 32px; }
+.cel-d #top { min-height: 32px; padding: 1px 6px; } .cel-d .tbtns .btn { min-height: 29px; } .cel-d .filmname { max-width: 200px; }
+
+.cel #table { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "t" "s"; padding: 0 5px; gap: 4px; }
+.cel #mleft, .cel #mright { display: none; }
+.cel #mtop { gap: 4px; min-width: 0; }
+.cel #mtop .hero.mate { flex: 1 1 0; min-width: 0; max-width: 170px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "inf" "fan"; justify-items: center; gap: 4px 0; padding: 4px 3px 2px; border-radius: 11px; border-width: 1.5px; cursor: pointer; }
+.cel #mtop .hero.mate .hid, .cel #mtop .fan { pointer-events: none; }
+.cel .hero.mate .face { width: 38px; height: 38px; border-width: 2px; }
+.cel .hero.mate .hv, .cel .hero.mate .av { min-width: 22px; height: 18px; font-size: 11.5px; border-width: 1.5px; padding: 0 2px; } .cel .hero.mate .hv small, .cel .hero.mate .av small { font-size: 7.5px; }
+.cel .hero.mate .hv { left: -13px; } .cel .hero.mate .av { right: -13px; }
+.cel .hero.mate .hinf { width: 100%; text-align: center; } .cel .hero.mate .nm b { font-size: 11px; line-height: 1.15; } .cel .hero.mate .nm small { font-size: 10.5px; line-height: 1.15; }
+.cel .hero.mate .hpbar { display: none; } .cel .hero.mate .gotas { justify-content: center; gap: 3px; margin: 3px 0 0; } .cel .hero.mate .gotas i { width: 7px; height: 7px; }
+.cel .hero.mate .badges { justify-content: center; font-size: 9.5px; gap: 1px; } .cel .hero.mate .badges span { padding: 0 2px; } .cel .hero.mate .borraotag { font-size: 10px; }
+.cel #mtop .fan { min-width: 0; min-height: 30px; padding: 0; } .cel #mtop .fan .hc, .cel #mtop .fan .hc:first-child { width: 20px; height: 28px; border-radius: 2px; margin-left: -5px; } .cel .fan .hc.react { animation: none; }
+.cel .hero.mate.current::before, .cel #mtop .hero.mate.current::before { font-size: 8.5px; line-height: 12px; bottom: auto; top: -5px; padding: 0 5px; }
+.cel-d #mtop .hero.mate { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "id inf"; align-items: center; gap: 0 14px; padding: 4px 4px 4px 13px; max-width: 190px; }
+.cel-d .hero.mate .face { width: 30px; height: 30px; } .cel-d #mtop .fan { display: none; } .cel-d .hero.mate .hinf { text-align: left; } .cel-d .hero.mate .gotas { justify-content: flex-start; }
+
+.cel #center { padding: 4px 8px 22px; gap: 8px; } .cel #center::before { border-width: 4px; border-radius: 28px; } .cel #center::after { inset: 4px 4px 6px; border-radius: 24px; box-shadow: inset 0 0 36px 4px #0c0503c9; }
+.cel #game.chefe #center::after { box-shadow: inset 0 0 50px 10px #080302e0; } .cel #game.fase2 #center::after { box-shadow: inset 0 0 40px 4px #6e120bc4, inset 0 0 50px 10px #080302a0; }
+.cel #piles { width: 50px; } .cel #piles .plabel { display: none; } .cel #piles .count { font-size: 16px; padding: 0 7px; }
+.cel #piles .card { box-shadow: 2px 2px 0 #1a0b09, 4px 4px 0 #3a1a14, 6px 6px 8px #000c; }
+.cel #stage { gap: 12px; } .cel .creatures { gap: 10px 12px; } .cel .emptystage { font-size: 15px; padding: 6px; text-align: center; }
+.cel #stage.rola { align-items: flex-start; overflow-y: auto; padding: 8px 8px 4px; }
+.cel .enemy .sb { min-width: 27px; height: 27px; font-size: 14px; border-width: 2px; bottom: -6px; padding: 0 3px; pointer-events: none; } .cel .enemy .sb small { font-size: 8px; } .cel .enemy .sbhp { left: -6px; } .cel .enemy .sbatk { right: -6px; }
+.cel .enemy.boss .sb { min-width: 33px; height: 33px; font-size: 17px; }
+.cel .enemy .hpbar { height: 12px; margin-top: 8px; } .cel .enemy .hpbar span, .cel .enemy.boss .hpbar span { font-size: 9.5px; line-height: 11px; } .cel .enemy.boss .hpbar { height: 13px; }
+.cel .f2tag { font-size: 9.5px; padding: 0 7px; } .cel .enemy.boss .f2tag { top: -9px; } .cel .sbup { font-size: 9px; bottom: 28px; padding: 0 4px; } .cel .zzz { font-size: 20px; }
+.cel .poder, .cel .poder.longo { margin: 3px -6px 0; min-height: 0; max-height: 35px; font-size: 9.5px; line-height: 1.15; padding: 1px 3px; }
+.cel #ticker { height: 18px; left: 14px; right: 14px; } .cel #ticker div.now { font-size: 12px; line-height: 18px; } .cel #stagefx { bottom: 19px; } .cel #stagefx span { font-size: 10px; padding: 0 6px; }
+
+.cel #mudo { left: 0; right: 0; transform: none; top: calc(38px + env(safe-area-inset-top)); border-radius: 0; padding: 4px 8px; overflow-x: auto; font-size: 12px; } .cel-d #mudo { top: 32px; } .cel #mudo .btn { min-height: 30px; }
+
+/* ---------- o que fazer ---------- */
+.cel #prompt, .cel #prompt.idle, .cel #prompt.waiting { width: calc(100% - 10px); max-width: 620px; min-height: 48px; max-height: 36vh; overflow-y: auto; margin: 4px auto 0; padding: 6px 8px; gap: 6px; flex-direction: column; justify-content: center; text-align: center; border-width: 1.5px; border-radius: 13px; }
+.cel-d #prompt, .cel-d #prompt.idle, .cel-d #prompt.waiting { align-self: stretch; max-height: none; margin: 0 5px 0 0; width: auto; justify-content: safe center; }
+.cel .pt, .cel .pt.voto { min-width: 0; max-width: 100%; } .cel .ptitle, .cel .pt.voto .ptitle { font-size: 14.5px; } .cel .ptxt, .cel .phint, .cel .pwait { font-size: 12px; margin-top: 1px; }
+.cel #prompt .pbtns, .cel #prompt .pt.voto ~ .pbtns { gap: 6px; } .cel #prompt .btn, .cel #prompt .pt.voto ~ .pbtns .btn { padding: 7px 12px; font-size: 13px; }
+.cel #prompt .btn.round { position: static; width: auto; height: 40px; border-radius: 20px; flex-direction: row; gap: 5px; padding: 0 16px; font: 800 14.5px/1 Georgia, serif; border-width: 2px; box-shadow: 0 2px 6px #000; } .cel #prompt .btn.round i { font-size: 17px; } .cel #prompt .btn.round small { font-size: 12.5px; }
+.cel #prompt .btn.atk { order: -1; } .cel #prompt .btn.fim { order: 9; }
+.cel #prompt .pcards .card { width: 62px; }
+
+/* ---------- eu e a minha mão ---------- */
+.cel #mine { grid-template-columns: minmax(0, 1fr); padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); gap: 4px; } .cel-d #mine { padding-left: 0; }
+.cel #me { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.cel .hero.eu { gap: 12px; padding: 2px 4px 2px 8px; } .cel .hero.eu .face { width: 50px; height: 50px; border-width: 3px; } .cel .hero.eu .hinf { width: 84px; } .cel .hero.eu .nm b { font-size: 13px; white-space: nowrap; }
+.cel .hero.eu .nm small { font-size: 11px; } .cel .hero.eu .hv, .cel .hero.eu .av { min-width: 26px; height: 23px; font-size: 14px; border-width: 2px; } .cel .hero.eu .hv small, .cel .hero.eu .av small { font-size: 9px; }
+.cel .hero.eu .hpbar { height: 13px; } .cel .hero.eu .hpbar span { font-size: 10.5px; line-height: 12px; } .cel .hero.eu .gotas { gap: 5px; margin-top: 4px; } .cel .hero.eu .gotas i { width: 9px; height: 9px; } .cel .hero.eu .badges { font-size: 10.5px; }
+.cel .abils { position: static; width: auto !important; flex-direction: row; gap: 5px; min-width: 0; } .cel .abil { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 4px 6px !important; border-left-width: 3px; cursor: pointer; } .cel .abil p { display: none; } .cel .abil b, .cel .abils.curto .abil b { display: block; font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; } .cel .abil em, .cel .abils.curto .abil em { font-size: 9.5px; padding: 0 4px; white-space: normal; }
+.cel-d .hero.eu .face { width: 40px; height: 40px; } .cel-d .hero.eu .hinf { width: 74px; } .cel-d .hero.eu .nm small { display: none; } .cel-d .abils { gap: 3px; }
+.cel #hand { height: calc(var(--hc) * 1.4 + 6px); } .cel #hand .hc { margin: 0 var(--mg, -4px); flex-shrink: 0; } .cel #hand .nohand { font-size: 13px; }
+
+/* ---------- aperta o que der, para sobrar Palco ---------- */
+.cel * { scrollbar-width: thin; scrollbar-color: #8a6a4a #0000; } .cel #mudo, .cel #topinfo { scrollbar-width: none; }
+.cel #prompt.main:not(.waiting) .ptxt, .cel .pt.voto .ptxt:not(.aviso) { display: none; }
+.cel #prompt .pt.voto ~ .pbtns { gap: 5px; } .cel #prompt .pt.voto ~ .pbtns .btn { min-height: 34px; padding: 4px 10px; font-size: 12.5px; }
+.cel #prompt.main .pbtns { flex-wrap: wrap; } .cel #prompt .btn.fim small { display: none; } .cel #prompt .btn.fim::after { content: "a vez ➜"; }
+.cel #hand:has(.nohand) { height: 30px; } .cel-p .hero.eu .hinf { width: 100px; }
+.cel .abil.pronta { background: #3a280c; border-color: var(--gold); } .cel .abil.pronta em { background: var(--gold); color: #2a1a08; }
+.cel-b #mtop .fan, .cel-b .poder, .cel-b .poder.on { display: none; } .cel-b #game { --hc: clamp(60px, 12.5vh, 80px); } .cel-b .hero.eu .face { width: 42px; height: 42px; }
+.cel-d #mudo { right: calc(clamp(250px, 37vw, 350px) + 4px); } .cel-d #game { --hc: clamp(54px, 20vh, 92px); } .cel-d .ptitle, .cel-d .pt.voto .ptitle { font-size: 13px; } .cel-d .abil { min-height: 36px; } .cel-d .abil b, .cel-d .abils.curto .abil b { font-size: 9.5px; line-height: 1.1; }
+.cel-d .hero.mate .nm b { font-size: 10.5px; } .cel-d .hero.mate .nm small { font-size: 9.5px; }
+
+.cel .poder.on { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.cel-d .hero.eu .hinf { width: 66px; } @media (max-width: 760px) { .cel-d .abil em { display: none; } .cel-d .abil b, .cel-d .abils.curto .abil b { font-size: 9px; overflow-wrap: anywhere; } }
+
+/* ---------- carta grande ---------- */
+.folha { flex-direction: column; gap: 10px; padding: 12px; background: #000000eb; }
+.folha > img { max-height: 58vh; max-width: 86vw; min-height: 0; border-radius: 12px; }
+.ftxt { max-width: 440px; width: 100%; text-align: center; font-size: 15px; max-height: 88vh; overflow-y: auto; } .ftxt > b { color: var(--gold2); font: 800 19px/1.2 Georgia, serif; } .ftxt p { margin: 5px 0; } .ftxt .why { font-size: 13px; }
+.ftxt .pbtns { justify-content: center; margin-top: 12px; } .ftxt .btn { min-height: 46px; padding: 8px 22px; font-size: 16px; border-radius: 23px; }
+.fcartas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; } .fcartas .card { width: min(27vw, 120px); border-radius: 7px; }
+.cel-d .folha { flex-direction: row; justify-content: center; gap: 18px; } .cel-d .folha > img { max-height: 92vh; } .cel-d .folha > img + .ftxt { width: auto; flex: 0 1 340px; } .cel-d .fcartas .card { width: 84px; }
+
+/* ---------- janelas, gavetas e avisos ---------- */
+.cel #log, .cel #info { width: min(92vw, 350px); right: 4px; top: 42px; bottom: 8px; } .cel #info { bottom: auto; max-height: calc(100vh - 56px); } .cel #preview { display: none; }
+.cel .modal { padding: 8px; } .cel .mbox { padding: 12px 12px 0; max-height: 94vh; max-height: 94dvh; } .cel .mbox > .pbtns { position: sticky; bottom: 0; background: inherit; background-color: var(--bg2); padding: 8px 0 12px; margin: 0; justify-content: center; } .cel .modal .btn { min-height: 44px; }
+.cel .mtitle, .cel .chefem .mtitle, .cel .fase2m .mtitle { font-size: 21px; } .cel .mcard { gap: 10px; } .cel-p .mcard { flex-direction: column; align-items: center; } .cel .mcard img.big { width: auto; max-width: 70vw; height: auto; max-height: 36vh; }
+.cel .cardm .mcard img.big { max-height: 46vh; } .cel .mtext { font-size: 14.5px; } .cel .mtext h2 { font-size: 22px; margin-bottom: 4px; } .cel .mtext.sealed p, .cel .mtext.story p { font-size: 15px; line-height: 1.4; margin: 7px 0; } .cel .sealtrig { font-size: 14px; letter-spacing: 1px; margin-bottom: 8px; }
+.cel-d .mcard, .cel-d .cardm .mcard { flex-direction: row; align-items: center; } .cel-d .mcard img.big, .cel-d .cardm .mcard img.big { max-height: 56vh; max-width: 34vw; } .cel-d .cardm .mbox { max-width: 460px; } .cel-d .cardm .mtext { text-align: left; } .cel-d .mtitle { margin-bottom: 5px; }
+.cel #banner b { font-size: 34px; } .cel #banner div, .cel #banner small { font-size: 16px; } .cel #toast { font-size: 16px; padding: 10px 18px; width: max-content; max-width: 86vw; }
+.cel .fx.num { font-size: 30px; } .cel .fx.golpe, .cel .fx.bloq, .cel .fx.tinta { font-size: 22px; } .cel .fx.jogada img { width: 112px; } .cel .fx.rolo { font-size: 18px; padding: 6px 30px; }
+
+/* ---------- menu e sala ---------- */
+.cel #setup { padding: 8px 8px 40px; } .cel #wait { padding: 10px 8px; } .cel .shead h1, .cel #wait h1 { font-size: 29px; letter-spacing: 2px; } .cel .ssec { padding: 10px; margin: 10px 0; } .cel .ssec h2 { font-size: 17px; flex-wrap: wrap; gap: 8px; }
+.cel .films { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; } .cel .film { padding: 5px; } .cel .fname { font-size: 12.5px; } .cel .gallery { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 8px; } .cel .gh { padding: 5px; } .cel .seats { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
+.cel .opt { min-height: 40px; } .cel .pname { font-size: 16px; min-height: 42px; } .cel .onbox { min-width: 0; flex-basis: 100%; } .cel .go { flex-wrap: wrap; } .cel .room .code { font-size: 25px; letter-spacing: 4px; display: inline-block; margin: 4px; } .cel .linfo img { width: 78px; }
+
+/* com o dedo, o "passar por cima" fica grudado depois do toque: desliga */
+@media (hover: none) {
+  #hand .hc:not(.escolhida):hover { transform: translateY(var(--dy)) rotate(var(--rot)); } .fan .hc:hover { transform: translateY(var(--dy)) rotate(var(--rot)); }
+  .enemy.quick:hover { transform: none; } .enemy.quick:hover .aim { display: none; } .enemy.quick:not(.pickable):hover .card { outline: none; }
+}

@@ -1,0 +1,40 @@
+/* Sessão Maldita — cartas de Noite Infeliz */
+'use strict';
+
+/* ------------------------------ NOITE INFELIZ ------------------------------ */
+hero('ni', 1, 'pipoca', 'O Gatinho de Gorro');
+hero('ni', 2, 'bolacha', 'O Cachorrinho Rena');
+hero('ni', 3, 'lili', 'A Menina da Estrela');
+hero('ni', 4, 'corda', 'O Brinquedo de Natal');
+hero('ni', 5, 'fosforo', 'O Palito de Natal');
+hero('ni', 6, 'nina', 'A Ovelhinha do Suéter');
+boss('ni', 7, 'Boneco de Neve Gigante', 5, 2, { f2: { atk: 3 }, f2text: 'Ataque passa a ser 3.' });
+boss('ni', 8, 'O Quebra-Nozes', 4, 2, { f2: { twice: true }, f2text: 'Morde 2 vezes.' });
+boss('ni', 9, 'Krampus', 7, 2, { final: true, f2: { atk: 3, sobras: true }, f2text: 'Ataque passa a ser 3. A cada rodada, 1 presente das Sobras se abre: se for criatura, ela entra.' });
+cre('ni', 10, 'Biscoitos de Gengibre', 2, 1);
+cre('ni', 11, 'Embrulho Dentuço', 3, 1, { reveal1: true }, 'SURPRESA: ao entrar, revele mais 1 carta.');
+cre('ni', 12, 'Pinheiro Ranzinza', 4, 1, { heal1: true }, 'SEMPRE VERDE: antes de atacar, cura 1 ❤.');
+cre('ni', 13, 'Sino Uivante', 3, 1, { double: true }, 'BLÉM-BLÉM: ataca você e o herói à sua esquerda.');
+cre('ni', 14, 'Peru Assado Fujão', 3, 2);
+cre('ni', 15, 'Meia Comilona', 4, 1, { noDrawTurn: true }, 'COMILANÇA: enquanto estiver no Palco, ninguém compra Ações.');
+cre('ni', 16, 'Panetone Mordedor', 5, 2);
+cre('ni', 17, 'Floco de Neve', 2, 1, { immuneAttack: true }, 'ESCORREGADIO: ataques não o ferem. Só Ações e habilidades.');
+cre('ni', 18, 'Duende Trapaceiro', 3, 0, { ink: true }, 'PEGADINHA: em vez de dano, você ganha 1 gota de Tinta.');
+cre('ni', 19, 'Rena Desgovernada', 3, 2);
+cre('ni', 20, 'Soldadinho de Chumbo', 4, 1, { thorns: true }, 'BAIONETA: quem atacá-lo recebe 1 de dano.');
+cre('ni', 21, 'Lareira Faminta', 6, 3);
+cre('ni', 22, 'Pisca-Pisca Elétrico', 3, 1, { discard1: true }, 'CURTO-CIRCUITO: ao entrar, cada herói descarta 1 Ação.');
+cre('ni', 23, 'Bola de Natal Rachada', 4, 2);
+scene('ni', 24, 'Noite Feliz', { kind: 'heal2' }, 'Todos os heróis curam 2 ❤.');
+scene('ni', 25, 'Neve no Projetor', { kind: 'reveal1' }, 'Revele mais 1 carta agora.');
+scene('ni', 26, 'Amigo Secreto', { kind: 'amigo' }, 'Cada herói passa 1 Ação da mão, sem mostrar, para o herói à sua esquerda.');
+scene('ni', 27, 'Lista dos Malcriados', { kind: 'ink1' }, 'Todos os heróis ganham 1 gota de Tinta.');
+scene('ni', 28, 'Apagão do Pisca-Pisca', { kind: 'noAttack', ignore: 'lili' }, 'Neste turno você não pode atacar. Lili Lanterna ignora.');
+scene('ni', 29, 'Presente de Grego', { kind: 'double' }, 'Neste turno, as criaturas atacam você 2 vezes.');
+mission('ni', 30, 'Salvem a Ceia', 1, 'noFaint', 'Derrotem o Boneco de Neve sem nenhum herói desmaiar neste Rolo. PRÊMIO: todos tiram 1 gota e compram 1 Ação.');
+mission('ni', 31, 'Embrulho Perfeito', 2, 'twoInTurn', 'Derrotem 2 criaturas no mesmo turno. PRÊMIO: quando o Quebra-Nozes cair, cada herói compra 1 Ação.');
+mission('ni', 32, 'Acordem as Renas', 3, 'noBorraoUntilBoss', 'Ninguém vira Borrão antes do Krampus aparecer. PRÊMIO: o Krampus entra com 5 de Vida a menos.');
+sealed('ni', 33, 'NÃO LEIA ATÉ O ROLO 2', 'NEVASCA!', 'Até o fim do jogo, toda criatura tem +1 ❤. Cada herói compra 1 Ação agora.', ['hp1', 'drawAll']);
+sealed('ni', 34, 'LEIA QUANDO O KRAMPUS CHEGAR', 'BLÉM, BLÉM, BLÉM!', 'Correntes arrastam no telhado. Dentro do saco, uma voz: "Socorro! Sou eu, o Noel!" Cada herói compra 1 Ação agora.', ['drawAll']);
+sealed('ni', 35, 'LEIA QUANDO O KRAMPUS CAIR', 'O NATAL FOI SALVO!', 'O Krampus vira fumaça de tinta. Vocês desamarram o saco e o Papai Noel pula pra fora: "Ho, ho, ho! Obrigado, heróis!" VITÓRIA!', ['win']);
+sealed('ni', 36, 'LEIA SE A FITA VENCER', 'FELIZ NATAL... PRA ELE.', 'Vocês acordam embrulhados debaixo de uma árvore de papel. No cartão: "Para o Projecionista. Com carinho, Krampus." Tentem de novo.', ['lose']);

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120d0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, nofollow">
+<title>Sessão Maldita — Jogo Digital</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ambiente.css">
+<link rel="stylesheet" href="css/celular.css">
+</head>
+<body>
+  <div id="setup" class="hidden"></div>
+  <div id="wait" class="hidden"></div>
+
+  <div id="game" class="hidden">
+    <header id="top">
+      <div id="topinfo"></div>
+      <div class="tbtns">
+        <button class="btn small ghost" id="btnInfo" title="Detalhes: missões, pilhas, sala">🔎</button>
+        <button class="btn small ghost" id="btnLog" title="Registro: tudo que aconteceu">📋</button>
+        <button class="btn small ghost" id="btnRules" title="Regras">📜</button>
+        <button class="btn small ghost" id="btnSpeed" title="Deixar rápido">⏩</button>
+        <button class="btn small ghost" id="btnMenu" title="Voltar ao menu">🏠</button>
+      </div>
+    </header>
+    <div id="mudo"></div>
+    <main id="table">
+      <div id="mleft"></div><div id="mtop"></div><div id="mright"></div>
+      <div id="center"><aside id="piles"></aside><section id="stage"></section><div id="stagefx"></div><div id="ticker"></div></div>
+    </main>
+    <div id="prompt" class="idle"></div>
+    <footer id="mine"><div id="me"></div><div id="hand"></div></footer>
+    <aside id="log" class="closed"><div class="logtitle">Registro da sessão</div><div id="loglist"></div></aside>
+    <aside id="info"></aside>
+  </div>
+
+  <div id="preview"></div>
+  <div id="toast"></div>
+  <div id="banner"></div>
+
+  <script src="js/peerjs.min.js"></script>
+  <!-- cartas e filmes -->
+  <script src="js/dados/nucleo.js"></script>
+  <script src="js/dados/base.js"></script>
+  <script src="js/dados/rolo-proibido.js"></script>
+  <script src="js/dados/oz.js"></script>
+  <script src="js/dados/alice.js"></script>
+  <script src="js/dados/noite-infeliz.js"></script>
+  <script src="js/dados/sessao-dupla.js"></script>
+  <script src="js/dados/cidade-sem-lei.js"></script>
+  <script src="js/dados/seriado.js"></script>
+  <script src="js/dados/filmes.js"></script>
+  <!-- regras do jogo -->
+  <script src="js/regras/nucleo.js"></script>
+  <script src="js/regras/partida.js"></script>
+  <script src="js/regras/personagens.js"></script>
+  <script src="js/regras/cartas.js"></script>
+  <script src="js/regras/combate.js"></script>
+  <script src="js/regras/chefoes.js"></script>
+  <script src="js/regras/efeitos.js"></script>
+  <script src="js/regras/missoes.js"></script>
+  <!-- tela e jogo online (inicio.js fica por último) -->
+  <script src="js/tela/base.js"></script>
+  <script src="js/tela/toque.js"></script>
+  <script src="js/tela/cliques.js"></script>
+  <script src="js/tela/rede-mesa.js"></script>
+  <script src="js/tela/mesa.js"></script>
+  <script src="js/tela/monstros.js"></script>
+  <script src="js/tela/herois.js"></script>
+  <script src="js/tela/acoes.js"></script>
+  <script src="js/tela/animacoes.js"></script>
+  <script src="js/tela/janelas.js"></script>
+  <script src="js/tela/escolha.js"></script>
+  <script src="js/tela/menu.js"></script>
+  <script src="js/tela/rede-sala.js"></script>
+  <script src="js/tela/inicio.js"></script>
+</body>
+</html>

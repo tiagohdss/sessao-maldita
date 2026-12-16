@@ -1,0 +1,78 @@
+/* Sessão Maldita — ambiente da mesa: madeira, luz, chefões e transições.
+   Regra da casa: a arte das cartas manda. Aqui só entra luz, sombra e movimento curto.
+   Para voltar ao visual antigo, basta tirar a linha deste arquivo do index.html. */
+
+/* ---------- o tampo de madeira e a luminária ---------- */
+#center { isolation: isolate; }
+#center::before { z-index: -2; inset: 0 0 2px; border: 7px solid #24120b; border-radius: 88px; background: #3a2013 url("../img/mesa.jpg") center / cover; box-shadow: 0 0 0 2px #7a5230, 0 14px 30px #000c; }
+#center::after { content: ""; position: absolute; z-index: -1; inset: 7px 7px 9px; border-radius: 81px; pointer-events: none; background: radial-gradient(ellipse 62% 72% at 50% 42%, #ffcf8a2e 0%, #ffb86a12 45%, #0000 75%); box-shadow: inset 0 0 70px 12px #0c0503c9; transition: box-shadow 1.4s ease; }
+#game.chefe #center::after { box-shadow: inset 0 0 110px 26px #080302e0; }
+#game.fase2 #center::after { box-shadow: inset 0 0 80px 6px #6e120bc4, inset 0 0 110px 26px #080302a0; }
+#center { padding-left: 26px; padding-right: 26px; }
+#ticker div.now { color: #f3e6d2; }
+
+/* ---------- hierarquia: primeiro o Palco, depois a minha mão, depois os colegas ---------- */
+.hero.mate { background: #0d070699; border-color: #3d2d25; }
+.hero.mate:not(.current):not(.alvo):not(.pickable):not(.hit):not(:has(.react, .hc.pickable)) { filter: brightness(.84); transition: filter .2s; }
+.hero.mate:not(.current):hover { filter: none !important; }
+.hero.mate.current { background: #2f2008d9; border-color: var(--gold); }
+.chip, .tbtns .btn { border-color: #4a372d; }
+#stage:has(.mirando) .enemy:not(.mirando) { filter: brightness(.55); }   /* quem ataca agora fica em evidência */
+
+/* ---------- luz nas cartas que dá para usar ---------- */
+.hc { transition: transform .16s ease-out, filter .2s, box-shadow .2s !important; }
+.hc.playable { outline: 2px solid #9ccbff; box-shadow: 0 0 16px #6fb2ff99, 0 4px 12px #000a !important; }
+.hc.react { outline: 2px solid #ffb0da; box-shadow: 0 0 18px #ff7cc0aa, 0 4px 12px #000a !important; }
+.hc.pickable { outline: 2px solid #ffb09f; box-shadow: 0 0 16px #ff6a5aaa, 0 4px 12px #000a !important; }
+#hand .hc.playable:hover, #hand .hc.react:hover, #hand .hc.pickable:hover { box-shadow: 0 0 26px #ffdf9acc, 0 12px 22px #000b !important; }
+#hand:has(.playable, .react, .pickable) .hc:not(.playable):not(.react):not(.pickable):not(.escolhida):not(:hover) { filter: brightness(.74); }
+#hand .hc.escolhida { transform: translateY(-14px) scale(1.04); outline: 2px solid var(--gold2); box-shadow: 0 0 30px #ffd98acc, 0 14px 24px #000b !important; z-index: 4; position: relative; }
+.enemy.quick:hover .card, .enemy.pickable .card { outline: 2px solid #ff8a78; box-shadow: 0 0 22px #ff5a4699, 0 8px 18px #000; }
+@keyframes pulse { 50% { filter: brightness(1.13); } }
+
+/* ---------- entrada e saída das cartas ---------- */
+.enemy.enter { animation: vemdapilha .6s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes vemdapilha { 0% { transform: translate(var(--px, 0), var(--py, -40px)) perspective(700px) rotateY(88deg) scale(.7); opacity: 0; } 25% { opacity: 1; } 100% { transform: none; } }
+.enemy.boss.enter { animation: entrachefe 1.1s cubic-bezier(.2, .7, .3, 1) backwards; }
+@keyframes entrachefe { 0% { transform: translateY(-26px) scale(1.14); filter: brightness(0); opacity: 0; } 45% { filter: brightness(.25); opacity: 1; } 100% { transform: none; filter: none; } }
+.hc.deal { animation: deal .5s cubic-bezier(.2, .8, .3, 1) backwards; }
+@keyframes deal { from { transform: translateY(-90px) rotate(10deg) scale(.7); opacity: 0; } }
+.fx.morre { animation: morre .85s ease-in forwards; }
+@keyframes morre { 0% { filter: none; } 22% { filter: brightness(1.5) sepia(.6); transform: scale(1.03); } 100% { transform: translateY(46px) rotate(5deg) scale(.82); opacity: 0; filter: grayscale(1) brightness(.35); } }
+.fx.morre.chefao { animation-duration: 1.6s; }
+.fx.jogada { animation-timing-function: cubic-bezier(.3, .7, .3, 1); } .fx.jogada img { box-shadow: 0 0 26px #ffd47a88, 0 14px 30px #000; }
+
+/* ---------- o chefão ---------- */
+.enemy.boss { width: calc(var(--cw) * var(--bs, 1.25)); }
+.enemy.boss .cwrap::before { content: ""; position: absolute; inset: -13% -20%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse closest-side, #ffc46a66, #ff8a3a24 62%, #0000); }
+.enemy.boss .cwrap { z-index: 0; }
+.enemy.boss .card { box-shadow: 0 0 0 2px #d9a648, 0 0 0 5px #1a0b06, 0 0 0 6px #7a5230, 0 14px 30px #000; }
+.enemy.boss .hpbar { height: 18px; border: 1px solid #a8752c; box-shadow: 0 2px 8px #000a; } .enemy.boss .hpbar span { font-size: 13px; line-height: 17px; }
+.enemy.boss.f2 .cwrap::before { background: radial-gradient(ellipse closest-side, #ff4a2e80, #c2201630 62%, #0000); animation: brasa 3.2s ease-in-out infinite; }
+.enemy.boss.f2 .card { box-shadow: 0 0 0 2px #ff7a55, 0 0 0 5px #1a0605, 0 0 0 6px #8e1d18, 0 14px 30px #000; }
+@keyframes brasa { 50% { opacity: .6; } }
+.enemy.boss.acende .cwrap { animation: acende 1.1s ease-out; }
+@keyframes acende { 0% { filter: brightness(.35); } 35% { filter: brightness(1.75) saturate(1.25); transform: scale(1.05); } 100% { filter: none; transform: none; } }
+
+.enemy.boss .f2tag { top: -15px; }
+#game:has(#mudo.on) #table { padding-top: 42px; }   /* a faixa do Cinema Mudo não tampa mais os colegas */
+
+/* ---------- mudanças de fase ---------- */
+.modal.chefem, .modal.fase2m { background: radial-gradient(ellipse at center, #0007 0%, #000d 75%); }
+.modal.fase2m { background: radial-gradient(ellipse at center, #3a0a06a6 0%, #140302e8 75%); }
+.chefem .mbox, .fase2m .mbox { animation: cresce .6s cubic-bezier(.2, .8, .3, 1); } .fase2m .mbox { border-color: #d9503f; }
+.chefem .mtitle, .fase2m .mtitle { font-size: 27px; } .fase2m .mtitle { color: #ff9a80; } .fase2m img.big { animation: acende 1.1s ease-out; }
+@keyframes cresce { from { transform: scale(.88); opacity: 0; } }
+.fx.rolo { transform: translateX(-50%); padding: 8px 46px; font: 800 24px/1.3 Georgia, serif; color: var(--gold2); text-align: center; white-space: nowrap; background: linear-gradient(90deg, #0000, #0d0705ee 18%, #0d0705ee 82%, #0000); animation: rolo 2.2s ease-in-out forwards; }
+.fx.rolo small { display: block; font: 13px "Segoe UI", sans-serif; color: #d9c2a5; }
+@keyframes rolo { 0% { opacity: 0; letter-spacing: 7px; } 22%, 75% { opacity: 1; letter-spacing: 1px; } 100% { opacity: 0; } }
+
+@media (max-width: 1180px), (max-height: 720px) { #center::before { border-radius: 60px; border-width: 5px; } #center::after { border-radius: 55px; inset: 5px 5px 7px; } #center { padding-left: 16px; padding-right: 16px; } }
+
+/* ---------- quem desligou as animações no Windows: a luz fica, o movimento sai ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .enemy.enter, .enemy.boss.enter, .hc.deal, .modal .mbox, .fase2m img.big { animation: fadein .25s !important; }
+  .hc.react, .hc.pickable, .hero.pickable, .enemy.pickable .card, .enemy.boss.f2 .cwrap::before, .enemy.boss.acende .cwrap, .enemy.mirando .cwrap, .sb.mod { animation: none !important; }
+  .fx.morre { animation: some .5s forwards !important; } #center::after { transition: none; }
+  @keyframes some { to { opacity: 0; } }
+}

@@ -78,6 +78,7 @@ function abilBox(h) {
     const st = k === 'guarda' && h.down ? 'caído: não pode usar' : !k ? 'sempre vale' : !usada ? freq : jogo ? 'já usada' : rodada ? 'volta na próxima rodada' : 'volta no seu próximo turno';
     const op = P && k ? P.options.findIndex(x => x.abil === (h.key === 'fiapo' && k === 'pe' ? 'fiapoPe' : k) && x.hero === h.i && canMe(x.owner)) : -1;
     const a = el(op >= 0 ? 'button' : 'div', 'abil' + (usada ? ' usada' : '') + (op >= 0 ? ' pronta' : ''), '<b>' + esc(nome) + '</b> <em>' + (usada ? '✖ ' : '') + esc(st) + '</em><p>' + esc(texto[0].toUpperCase() + texto.slice(1)) + '</p>');
+    if (op >= 0 && P.playable) { a.classList.add('arrasta'); Object.assign(a.dataset, { poder: P.options[op].abil, op, nome }); }
     a.title = nome + ': ' + texto + (op >= 0 ? ' — clique para usar' : '');
     const s = P && P.seq, usar = op >= 0 ? () => act({ t: 'opt', i: op, s }) : null;
     a.addEventListener('click', () => { if (toque || (CEL() && !usar)) folha(null, '<b>' + esc(nome) + '</b> <small>' + esc(st) + '</small><p>' + esc(texto) + '</p>', '✨ Usar agora', usar); else if (usar) usar(); });

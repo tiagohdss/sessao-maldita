@@ -13,7 +13,7 @@ function renderPrompt() {
     const todo = [];
     if (opts.some(x => x.o.kind === 'attack')) todo.push('clique num monstro para atacar (ou arraste seu herói até ele)');
     if (s.playable.cards.length) todo.push('arraste uma carta azul até o alvo');
-    if (opts.some(x => x.o.kind === 'ability')) todo.push('use um poder');
+    if (opts.some(x => x.o.kind === 'ability')) todo.push('use um poder (clique ou arraste)');
     const t = todo.join(', '); const hn = G.heroes[s.playable.hero];
     txt.innerHTML = '<div class="ptitle">' + (NET.role === 'local' ? 'Vez de ' + esc(hn.name) : isMine(hn) ? 'Sua vez!' : 'Você joga por ' + esc(hn.name)) + '</div><div class="ptxt">' + (t ? t[0].toUpperCase() + t.slice(1) + '.' : 'Nada mais a fazer: termine o turno.') + '</div>';
   } else if (main) {
@@ -45,6 +45,7 @@ function renderPrompt() {
     if (main && o.kind === 'attack') { cls += ' round atk arrasta'; label = '<i>👊</i>Atacar<small>⚔ ' + esc((o.label.match(/\((\d+)\)/) || [])[1] || '') + esc((o.label.match(/×\d+/) || [''])[0]) + '</small>'; }
     if (main && o.kind === 'end') { cls += ' round fim'; label = 'Passar<small>a vez ➜</small>'; }
     const b = el('button', 'btn ' + cls, label);
+    if (main && o.kind === 'ability') { b.classList.add('arrasta'); Object.assign(b.dataset, { poder: o.abil, op: i, nome: o.label.replace(/^✨ /, '').replace(/ \(.*$|:.*$/, '') }); }
     if (main && o.kind === 'end') b.title = 'Termina o turno e compra 1 Ação (se tiver menos de 3)';
     if (o.card) { b.addEventListener('mouseenter', () => { if (!toque) preview(o.card); }); segurar(b, () => verCarta(o.card)); b.addEventListener('mouseleave', () => preview(null)); }
     b.addEventListener('click', () => act({ t: 'opt', i, s: s.seq }));

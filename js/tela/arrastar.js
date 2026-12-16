@@ -1,9 +1,9 @@
 /* Sessão Maldita — tela: arrastar até o alvo, com o dedo ou com o mouse.
-   Carta azul → monstro, herói ou mesa (se a carta não tem alvo). Meu herói ou o botão Atacar → monstro.
+   Carta azul ou poder → monstro, herói ou mesa (se não tem alvo). Meu herói ou o botão Atacar → monstro.
    Aqui só se escolhe o alvo: quem confere e aplica continua sendo o pedido normal (act + runQuick). */
 'use strict';
 
-let arrasto = null;   // { tipo: 'carta'|'ataque', k, s, id, x0, y0, on, fant, alvos, alvo }
+let arrasto = null;   // { tipo: 'carta'|'ataque'|'poder', k (carta ou chave do poder), op, nome, s, id, x0, y0, on, fant, alvos, alvo }
 
 // onde a carta pode cair: monstros (uid), heróis (posição) ou a mesa inteira. As mesmas condições de resolveAction
 function alvosCarta(k) {
@@ -26,6 +26,24 @@ function alvosCarta(k) {
 function alvosAtaque() {
   const t = attackTargets(G.heroes[P.playable.hero]);
   return { en: t.enemies.map(e => e.uid), he: t.traps.map(h => h.i), mesa: false };
+}
+
+// o mesmo para os poderes: as mesmas condições de useAbility. "direto" = o poder não pergunta o alvo
+function alvosPoder(k, dono) {
+  const r = { en: [], he: [], mesa: false, direto: false };
+  const en = f => { r.en = G.stage.filter(f).map(e => e.uid); };
+  const he = l => { r.he = l.map(h => h.i); };
+  switch (k) {
+    case 'facho': case 'toto': en(() => true); break;
+    case 'amarrar': en(e => e.stunnedBy === null); break;
+    case 'labareda': case 'nocego': if (G.boss) r.en = [G.boss.uid]; r.direto = true; break;
+    case 'cantoria': case 'coracao': he(activeHeroes()); break;
+    case 'pe': case 'limpeza': he(activeHeroes().filter(h => h.gotas > 0)); break;
+    case 'carro': case 'super': he(G.heroes.filter(h => h.borrao)); break;
+    case 'cresce': r.he = [dono]; r.direto = true; break;   // pergunta só crescer ou encolher
+    default: r.mesa = true;
+  }
+  return r;
 }
 
 function marcarAlvos() {   // refeito a cada movimento, porque a mesa pode ser redesenhada no meio
@@ -55,9 +73,9 @@ function alvoEm(x, y) {
 function comecaArrasto(ev) {
   const a = arrasto; a.on = true; engole = true;   // o clique que vem no fim não vale
   clearTimeout(segura); preview(null);
-  a.alvos = a.tipo === 'carta' ? alvosCarta(a.k) : alvosAtaque();
-  a.fant = el('div', 'fantasma' + (a.tipo === 'carta' ? '' : ' soco'));
-  if (a.tipo === 'carta') a.fant.appendChild(Object.assign(el('img'), { src: C[a.k].img })); else a.fant.textContent = '👊';
+  a.alvos = a.tipo === 'carta' ? alvosCarta(a.k) : a.tipo === 'poder' ? alvosPoder(a.k, P.options[a.op].hero) : alvosAtaque();
+  a.fant = el('div', 'fantasma' + ({ ataque: ' soco', poder: ' magia' }[a.tipo] || ''));
+  if (a.tipo === 'carta') a.fant.appendChild(Object.assign(el('img'), { src: C[a.k].img })); else a.fant.textContent = a.tipo === 'poder' ? '✨ ' + a.nome : '👊';
   document.body.appendChild(a.fant); document.body.classList.add('arrastando');
 }
 function moveArrasto(ev) {
@@ -81,7 +99,8 @@ function soltaArrasto() {
   fimArrasto();
   if (!vale) return;
   if (!alvo) { if (nada) showToast('Não há alvo válido para isso.', 1500); return; }
-  quick = alvo.mesa ? null : { uid: alvo.uid, hero: alvo.hero, s: a.s };
+  quick = alvo.mesa || a.alvos.direto ? null : { uid: alvo.uid, hero: alvo.hero, s: a.s };
+  if (a.tipo === 'poder') { act({ t: 'opt', i: a.op, s: a.s }); return; }
   if (a.tipo === 'ataque') { const i = attackOpt(); if (i >= 0) act({ t: 'opt', i, s: a.s }); else quick = null; return; }
   if (quick && ['cogumelo', 'lanche'].includes(C[a.k].fx.kind)) quick.lado = quick.hero !== undefined ? 'Curar' : 'Causar';
   escolhida = { k: a.k, h: P.playable.hero, s: a.s };
@@ -92,8 +111,8 @@ document.addEventListener('pointerdown', ev => {
   if (arrasto) { if (!ev.isPrimary) fimArrasto(); return; }   // segundo dedo: desiste
   if (!ev.isPrimary || ev.button || !G || !P || !P.playable) return;
   const e = ev.target.closest && ev.target.closest('.arrasta'); if (!e) return;
-  const k = e.dataset.card;
-  arrasto = { tipo: k ? 'carta' : 'ataque', k, s: P.seq, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, on: false };
+  const d = e.dataset, k = d.card || d.poder;
+  arrasto = { tipo: d.card ? 'carta' : d.poder ? 'poder' : 'ataque', k, op: +d.op, nome: d.nome, s: P.seq, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, on: false };
 });
 document.addEventListener('pointermove', ev => {
   if (!arrasto || ev.pointerId !== arrasto.id) return;

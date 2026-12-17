@@ -121,6 +121,8 @@ function joinRoom(code, name) {
         if (d.ev === 'toast') showToast(d.msg, d.ms);
         else if (d.ev === 'banner') showBanner(d.d, d.ms);
         else if (d.ev === 'mira') showGolpe(d.key, d.n);
+        else if (d.ev === 'seta') showSeta(d.de, d.ate, d.cls);
+        else if (d.ev === 'fala') showFala(d.i, d.texto, d.cls);
         else if (d.ev === 'bloq') showBlocked(d.i);
         else if (d.ev === 'flash') { flashes[d.key] = { t: Date.now() + 550, hit: d.hit }; render(); setTimeout(render, 600); }
       }

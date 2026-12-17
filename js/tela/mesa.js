@@ -12,7 +12,7 @@ function render() {
   if (!G) return;
   const rects = oldRects();
   focusI = pickFocus();
-  renderTop(); renderInfo(); renderHeroes(); renderPrompt(); renderMudo(); renderLog(); renderPiles(); renderStage();
+  renderTop(); renderInfo(); renderHeroes(); renderPrompt(); renderMudo(); renderLog(); renderPiles(); renderFeed(); renderStage(); desenhaMira();
   animateChanges(rects);
   runQuick();
   scheduleBroadcast();

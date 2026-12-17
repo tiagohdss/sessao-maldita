@@ -127,8 +127,8 @@ async function attackEvent(ev) {
   const what = kind === 'ink' ? '1 gota de Tinta' : kind === 'steal' ? 'roubar 1 Ação' : ev.dmg + ' de dano';
   // primeiro o monstro só MIRA; o golpe (e o dano) vem depois que todos decidirem sobre as cartas rosas
   log(an + ' vai atacar ' + victim.name + ' (' + what + ').', 'atk');
-  G.aim = { uid: attacker.uid, hero: victim.i };
-  UI.aimEnemy(attacker.uid); UI.render(); await sleep(350);
+  G.aim = { uid: attacker.uid, hero: victim.i, what };
+  UI.aimEnemy(attacker.uid); UI.render(); await sleep(700);   // tempo de ver a seta e o alvo
   const semGolpe = () => { G.aim = null; UI.blocked(victim.i); };
   if (kind === 'dmg' && effectActive('latido')) { semGolpe(); log('Latido Valente: ninguém recebe dano!', 'good'); return; }
   if (kind === 'dmg' && victim.encolha) { victim.encolha = false; semGolpe(); log('Alice encolheu e ignorou o dano!', 'good'); return; }
@@ -138,8 +138,9 @@ async function attackEvent(ev) {
     if (res.pisc && isEnemyAlive(attacker)) await damageEnemy(res.by, attacker, 2, 'action');
     return;
   }
-  if (res.redirect) victim = res.redirect;
+  if (res.redirect) { victim = res.redirect; G.aim = { uid: attacker.uid, hero: victim.i, what }; UI.render(); await sleep(600); }
   G.aim = null;
+  UI.golpe('e' + attacker.uid, 'h' + victim.i);
   UI.flashEnemy(attacker.uid); UI.render(); await sleep(250);
   if (kind === 'ink') { await addGota(victim, 1, an); return; }
   if (kind === 'steal' && victim.hand.length) {
@@ -216,12 +217,14 @@ async function reactionWindow(ev) {
   if (!v) return {};
   if (v.guard !== undefined) {
     const bol = G.heroes[v.guard]; bol.usedRound.guarda = true;
+    usou(bol, 'guarda'); ajuda(bol, victim);
     log('GUARDA-COSTAS! ' + bol.name + ' entra na frente e recebe o dano.', 'good');
     return { redirect: bol };
   }
   const x = G.heroes[v.hero];
   const card = C[v.card];
   discardFromHand(x, v.card);
+  UI.fala(x.i, card.name + '!', 'reacao');
   log(x.name + ' joga ' + card.name + ': ataque cancelado!', 'good');
   if (card.fx.star) await addStars(card.fx.star, card.name);
   return { cancel: true, pisc: card.fx.kind === 'piscadinha', by: x };
@@ -235,6 +238,7 @@ async function damageWindow(hero, n, src) {
     { label: 'Jogar ' + cname(k), value: 'y', style: 'pink' }, { label: 'Receber o dano', value: 'n', style: 'ghost' }], '', null, hero);
   if (v !== 'y') return false;
   discardFromHand(hero, k);
+  UI.fala(hero.i, cname(k) + '!', 'reacao');
   log(hero.name + ' joga ' + cname(k) + ' e não recebe nada.', 'good');
   if (C[k].fx.star) await addStars(C[k].fx.star, cname(k));
   return true;
@@ -273,11 +277,12 @@ async function doAttack(h) {
   });
   if (!r || (!r.enemy && !r.hero)) return;
   t.attacksLeft--;
+  UI.fala(h.i, r.hero ? 'Vou te soltar!' : 'Ataque!', 'ataque');
   let dmg = attackValue(h);
   if (r.hero) {
     const x = r.hero;
     if (effectActive('assobio')) dmg += 1;
-    x.trap.dmg += dmg;
+    x.trap.dmg += dmg; ajuda(h, x);
     const need = G.J + 1;
     log(h.name + ' ataca a ' + cname(x.trap.card) + ' para resgatar ' + x.name + ' (' + Math.min(x.trap.dmg, need) + '/' + need + ').', 'good');
     if (x.trap.dmg >= need) { log(x.name + ' foi RESGATADO!', 'good'); x.trap = null; await UI.toast(x.name + ' está livre!'); }
@@ -302,7 +307,7 @@ async function doAttack(h) {
       if (v) {
         const e2 = await chooseEnemy('Rajada: escolha a 2ª criatura', x => others.includes(x), false);
         if (e2) {
-          h.usedTurn.rajada = true;
+          h.usedTurn.rajada = true; usou(h, 'rajada');
           await damageEnemy(h, e, dmg - v, 'attack');
           await damageEnemy(h, e2, v, 'attack');
           return;
@@ -331,6 +336,7 @@ async function damageEnemy(h, e, n, kind, opts = {}) {
   if (h && effectActive('assobio')) dmg += 1;
   if (isBoss && c.protect && G.cofre.length >= 4) { dmg = Math.max(0, dmg - 1); log('PROTEÇÃO do Don (Cofre com ' + G.cofre.length + '): −1 de dano.'); }
   if (dmg <= 0) return 0;
+  if (h) UI.golpe('h' + h.i, 'e' + e.uid, 'heroi');
   e.hp -= dmg;
   UI.flashEnemy(e.uid, true);
   log((h ? h.name : 'A Cena') + ' causa ' + dmg + ' de dano em ' + c.name + ' (❤ ' + Math.max(0, e.hp) + ').', 'dmg');

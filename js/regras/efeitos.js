@@ -39,6 +39,7 @@ async function resolveScene(id, h) {
   if (v !== -1 && v !== undefined && v !== null) {
     const x = G.heroes[v];
     discardFromHand(x, x.hand.find(k => C[k].fx.kind === 'rebobinar'));
+    UI.fala(x.i, 'Rebobinar!', 'reacao');
     log('REBOBINAR! ' + x.name + ' cancelou a Cena.', 'good');
     G.discard.push(id); return;
   }

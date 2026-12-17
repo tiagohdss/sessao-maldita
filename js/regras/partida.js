@@ -175,7 +175,7 @@ async function revealOne(h) {
       { label: 'Mandar para o fundo e revelar outra', value: 'swap', style: 'warn' },
     ], 'Revelou "' + cname(id) + '". 1x por turno, o Trevo pode mandá-la para o fundo do Rolo e revelar outra.', [id]);
     if (v === 'swap') {
-      h.usedTurn.sorte = true;
+      h.usedTurn.sorte = true; usou(h, 'sorte');
       rolo.splice(rolo.length - 1, 0, id);
       log('Trevo Sortudo mandou ' + cname(id) + ' para o fundo do Rolo.');
       id = rolo.shift();

@@ -522,3 +522,30 @@ pre.err { white-space: pre-wrap; font-size: 12px; background: #000; padding: 10p
 /* ---------- esperar todos confirmarem ---------- */
 .prontos { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; } .prontos > b { flex-basis: 100%; text-align: center; color: var(--gold2); }
 .prontos span { padding: 2px 10px; border-radius: 12px; border: 1px solid var(--line); background: #0006; } .prontos .ok { border-color: #6fd86a; color: #a9eba5; }
+
+/* ---------- quem ataca quem ---------- */
+.seta { position: fixed; inset: 0; z-index: 44; pointer-events: none; --c: #ff5a2e; } .seta svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.seta path { fill: none; stroke: var(--c); stroke-width: 6; stroke-linecap: round; } .seta .sombra { stroke: #000b; stroke-width: 11; } .seta polygon { fill: var(--c); stroke: #000b; stroke-width: 2; }
+.seta.mirando .linha { stroke-dasharray: 14 12; animation: corre .5s linear infinite; } @keyframes corre { to { stroke-dashoffset: -26; } }
+.seta.heroi { --c: #ffd15a; } .seta.bom { --c: #6fe08a; }
+.seta.passa { animation: some .35s .5s forwards; } @keyframes some { to { opacity: 0; } }
+.seta b { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; background: #b3261a; color: #fff; border: 2px solid #ffd0b8; border-radius: 12px; padding: 2px 11px; font-size: 15px; line-height: 1.3; box-shadow: 0 2px 12px #000; }
+.hero.alvo { animation: alvo .7s infinite; } @keyframes alvo { 50% { box-shadow: 0 0 34px 8px #ff4a1e; } }
+
+/* ---------- balão que sai do herói ---------- */
+.fala { position: fixed; z-index: 46; pointer-events: none; max-width: min(260px, 72vw); width: max-content; padding: 7px 14px; border-radius: 15px; border: 3px solid #2b1208; background: #fff4d8; color: #2b1208; font: 900 18px/1.2 Georgia, serif; text-align: center; box-shadow: 0 5px 16px #000a; transform-origin: var(--cauda, 50%) 100%; animation: fala 2s ease-out forwards; --y: -100%; --de: -10%; }
+.fala.baixo { transform-origin: var(--cauda, 50%) 0; --y: 0%; --de: -80%; }
+.fala::after { content: ""; position: absolute; left: var(--cauda, 50%); bottom: -9px; width: 12px; height: 12px; background: inherit; border: solid #2b1208; border-width: 0 3px 3px 0; transform: translateX(-50%) rotate(45deg); }
+.fala.baixo::after { bottom: auto; top: -9px; border-width: 3px 0 0 3px; }
+.fala.carta { background: #cfe6ff; } .fala.reacao { background: #ffd3e6; } .fala.poder { background: #ffe39a; } .fala.ataque { background: #ffd2c2; }
+@keyframes fala { 0% { transform: translate(-50%, var(--de)) scale(.2); opacity: 0; } 12% { transform: translate(-50%, var(--y)) scale(1.12); opacity: 1; } 20%, 85% { transform: translate(-50%, var(--y)) scale(1); opacity: 1; } 100% { transform: translate(-50%, var(--y)) scale(.95); opacity: 0; } }
+
+/* ---------- janelinha do que está acontecendo ---------- */
+#feed { flex: 0 0 auto; align-self: center; z-index: 5; } #feed.on { width: 205px; height: 100%; max-height: 380px; display: flex; flex-direction: column; overflow: hidden; background: #0d0806e8; border: 1px solid #a8752c; border-radius: 12px; box-shadow: 0 4px 16px #000a; }
+#feed .fbt { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-shrink: 0; min-height: 38px; min-width: 38px; padding: 0 10px; border: 0; background: #2b1a0c; color: var(--gold2); font: 800 13px "Segoe UI", sans-serif; cursor: pointer; } #feed .fbt i { font-style: normal; }
+#feed:not(.on) .fbt { justify-content: center; padding: 0; border: 1px solid #a8752c; border-radius: 12px; font-size: 18px; }
+#feed .fagora { flex-shrink: 0; padding: 6px 8px; text-align: center; background: #6e1a10; border-bottom: 1px solid #a8752c; line-height: 1.25; } #feed .fagora.vez { background: #1d3320; }
+#feed .fagora > * { display: block; overflow-wrap: anywhere; } #feed .fagora span, #feed .fagora small { font-size: 12px; color: #ecd2b4; } #feed .fagora .v { color: #ffd98a; }
+#feed .flista { flex: 1; min-height: 0; overflow: hidden; padding: 2px 8px; font-size: 12.5px; line-height: 1.3; color: #cdb9a0; } .flista div { padding: 4px 0; border-bottom: 1px solid #ffffff14; overflow-wrap: anywhere; } .flista i { font-style: normal; margin-right: 4px; } .flista .novo { color: #fff; font-weight: 700; }
+.flista .l-atk, .flista .l-hurt { color: #ffada4; } .flista .l-good, .flista .l-kill { color: #9beaa6; } .flista .l-ink, .flista .l-borrao { color: #cfbcff; }
+#center.comfeed #ticker { display: none; }

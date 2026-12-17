@@ -14,6 +14,6 @@ function init() {
   showSetup();
 }
 
-const UI = { ask: perguntar, render, toast, showCard, showSealed, story, trocaRolo, turnBanner, aimEnemy, blocked, flashEnemy, flashHero, endScreen, fatal, init, retry };
+const UI = { ask: perguntar, render, toast, showCard, showSealed, story, trocaRolo, turnBanner, aimEnemy, blocked, flashEnemy, flashHero, golpe, fala, endScreen, fatal, init, retry };
 
 window.addEventListener('DOMContentLoaded', UI.init);

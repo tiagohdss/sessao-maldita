@@ -217,6 +217,7 @@ function refreshStart() {
 }
 
 function showScreen(which) {
+  if (which !== 'game') document.querySelectorAll('.seta, .fala').forEach(x => x.remove());
   if ($('#' + which).classList.contains('hidden')) window.scrollTo(0, 0);
   ['setup', 'game', 'wait'].forEach(k => $('#' + k).classList.toggle('hidden', k !== which));
   $('#btnSpeed').classList.toggle('hidden', isClient());

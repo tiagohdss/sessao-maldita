@@ -108,3 +108,8 @@
   #hand .hc:not(.escolhida):hover { transform: translateY(var(--dy)) rotate(var(--rot)); } .fan .hc:hover { transform: translateY(var(--dy)) rotate(var(--rot)); }
   .enemy.quick:hover { transform: none; } .enemy.quick:hover .aim { display: none; } .enemy.quick:not(.pickable):hover .card { outline: none; }
 }
+/* ---------- seta, balão e janelinha ---------- */
+.cel .seta path { stroke-width: 4.5; } .cel .seta .sombra { stroke-width: 8; } .cel .seta b { font-size: 12.5px; padding: 1px 8px; } .cel .fala { font-size: 15.5px; padding: 5px 11px; }
+.cel #center.comfeed { gap: 6px; } .cel #feed.on { width: 104px; max-height: 330px; border-radius: 9px; } .cel-d #feed.on { width: 128px; }
+.cel #feed .fbt { font-size: 10.5px; padding: 0 7px; min-height: 34px; } .cel #feed:not(.on) .fbt { padding: 0; font-size: 16px; min-width: 34px; }
+.cel #feed .fagora { padding: 4px 5px; font-size: 12px; } .cel #feed .fagora span, .cel #feed .fagora small { font-size: 10.5px; } .cel #feed .flista { padding: 1px 6px; font-size: 11px; line-height: 1.22; }

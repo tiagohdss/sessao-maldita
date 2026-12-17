@@ -193,42 +193,48 @@ function abilityOptions(cur) {
   return out;
 }
 
+// o nome do poder sai do herói num balão
+const GRITO = { cantoria: 'Cantoria!', refrao: 'Refrão Final!', guarda: 'Guarda-Costas!', latido: 'Latido Valente!', facho: 'Facho de Luz!', mola: 'Mola Solta!', incendiar: 'Incendiar!', labareda: 'Labareda!', amarrar: 'Amarrar!', nocego: 'Nó Cego!',
+  toto: 'Pega, Totó!', vento: 'Vento do Ciclone!', cancao: 'Canção de Ninar!', baralho: 'Não passam de um baralho!', rajada: 'Rajada!', tambor: 'Tambor Cheio!', tudo: 'Tudo ou Nada!', pe: 'Pé na Tábua!', fiapoPe: 'Pé na Tábua!', carro: 'Carro de Fuga!',
+  fuga: 'Fuga Épica!', limpeza: 'Limpeza!', super: 'Super Borracha!', sorte: 'Que sorte!', coracao: 'Dom: Coração!' };
+function usou(h, key) { if (GRITO[key]) UI.fala(h.i, GRITO[key], 'poder'); }
+
 async function useAbility(h, key, cur) {
   switch (key) {
-    case 'cantoria': { const x = await chooseHero(activeHeroes(), 'Cantoria: quem cura 2 ❤?', true); if (!x) return; h.usedTurn.cantoria = true; log('Pipoca canta!'); healHero(x, 2); break; }
-    case 'refrao': h.usedGame.refrao = true; log('REFRÃO FINAL! Todos curam 2 e tiram 1 gota.', 'good'); for (const x of activeHeroes()) { healHero(x, 2); await removeGota(x, 1); } break;
-    case 'latido': h.usedGame.latido = true; G.effects.push({ type: 'latido', owner: h.i }); log('LATIDO VALENTE! Ninguém recebe dano até o próximo turno do ' + h.name + '.', 'good'); break;
-    case 'facho': { const e = await chooseEnemy('Facho de Luz: escolha a criatura (4 de dano)', x => x !== G.boss); if (!e) return; h.usedGame.facho = true; await damageEnemy(h, e, 4, 'ability'); break; }
-    case 'mola': h.usedGame.mola = true; G.turn.attacksLeft += 3; log('MOLA SOLTA! +3 ataques neste turno.', 'good'); break;
-    case 'incendiar': h.usedTurn.incendiar = true; log('INCENDIAR! 1 de dano em todas as criaturas.'); for (const e of G.stage.slice()) await damageEnemy(h, e, 1, 'ability'); break;
-    case 'labareda': h.usedGame.labareda = true; log('LABAREDA!'); await damageEnemy(h, G.boss, 6, 'ability'); break;
-    case 'amarrar': { const e = await chooseEnemy('Amarrar: qual criatura não ataca?', x => x !== G.boss && x.stunnedBy === null); if (!e) return; h.usedTurn.amarrar = true; e.stunnedBy = h.i; log(h.name + ' amarrou ' + enemyName(e) + '.', 'good'); break; }
-    case 'nocego': h.usedGame.nocego = true; G.boss.stunnedBy = h.i; log('NÓ CEGO! O chefão não ataca até o próximo turno de ' + h.name + '.', 'good'); break;
-    case 'toto': { const e = await chooseEnemy('Totó: qual criatura leva 1 de dano?', x => x !== G.boss); if (!e) return; h.usedTurn.toto = true; log('Au au! O Totó morde!'); await damageEnemy(h, e, 1, 'ability'); break; }
-    case 'vento': case 'cancao': h.usedGame[key] = true; G.effects.push({ type: 'calm', owner: h.i }); log((key === 'vento' ? 'VENTO DO CICLONE' : 'CANÇÃO DE NINAR') + '! As criaturas não atacam até o próximo turno de ' + h.name + '.', 'good'); break;
+    case 'cantoria': { const x = await chooseHero(activeHeroes(), 'Cantoria: quem cura 2 ❤?', true); if (!x) return; h.usedTurn.cantoria = true; usou(h, key); log('Pipoca canta!'); ajuda(h, x); healHero(x, 2); break; }
+    case 'refrao': h.usedGame.refrao = true; usou(h, key); log('REFRÃO FINAL! Todos curam 2 e tiram 1 gota.', 'good'); for (const x of activeHeroes()) { healHero(x, 2); await removeGota(x, 1); } break;
+    case 'latido': h.usedGame.latido = true; usou(h, key); G.effects.push({ type: 'latido', owner: h.i }); log('LATIDO VALENTE! Ninguém recebe dano até o próximo turno do ' + h.name + '.', 'good'); break;
+    case 'facho': { const e = await chooseEnemy('Facho de Luz: escolha a criatura (4 de dano)', x => x !== G.boss); if (!e) return; h.usedGame.facho = true; usou(h, key); await damageEnemy(h, e, 4, 'ability'); break; }
+    case 'mola': h.usedGame.mola = true; usou(h, key); G.turn.attacksLeft += 3; log('MOLA SOLTA! +3 ataques neste turno.', 'good'); break;
+    case 'incendiar': h.usedTurn.incendiar = true; usou(h, key); log('INCENDIAR! 1 de dano em todas as criaturas.'); for (const e of G.stage.slice()) await damageEnemy(h, e, 1, 'ability'); break;
+    case 'labareda': h.usedGame.labareda = true; usou(h, key); log('LABAREDA!'); await damageEnemy(h, G.boss, 6, 'ability'); break;
+    case 'amarrar': { const e = await chooseEnemy('Amarrar: qual criatura não ataca?', x => x !== G.boss && x.stunnedBy === null); if (!e) return; h.usedTurn.amarrar = true; usou(h, key); e.stunnedBy = h.i; log(h.name + ' amarrou ' + enemyName(e) + '.', 'good'); break; }
+    case 'nocego': h.usedGame.nocego = true; usou(h, key); G.boss.stunnedBy = h.i; log('NÓ CEGO! O chefão não ataca até o próximo turno de ' + h.name + '.', 'good'); break;
+    case 'toto': { const e = await chooseEnemy('Totó: qual criatura leva 1 de dano?', x => x !== G.boss); if (!e) return; h.usedTurn.toto = true; usou(h, key); log('Au au! O Totó morde!'); await damageEnemy(h, e, 1, 'ability'); break; }
+    case 'vento': case 'cancao': h.usedGame[key] = true; usou(h, key); G.effects.push({ type: 'calm', owner: h.i }); log((key === 'vento' ? 'VENTO DO CICLONE' : 'CANÇÃO DE NINAR') + '! As criaturas não atacam até o próximo turno de ' + h.name + '.', 'good'); break;
     case 'cresce': {
       const v = await choose('Alice: Crescer ou Encolher?', [{ label: 'CRESÇA (+2 no ataque neste turno)', value: 'c' }, { label: 'ENCOLHA (ignora o próximo dano, mesmo no próximo turno)', value: 'e' }, { label: 'Cancelar', value: null, style: 'ghost' }]);
-      if (!v) return; h.usedTurn.cresce = true;
-      if (v === 'c') { h.cresca = true; log('Alice CRESCEU! +2 no ataque neste turno.', 'good'); }
-      else { h.encolha = true; log('Alice ENCOLHEU: o próximo dano que ela receber vira 0.', 'good'); }
+      if (!v) return; h.usedTurn.cresce = true; usou(h, key);
+      if (v === 'c') { h.cresca = true; UI.fala(h.i, 'Cresça!', 'poder'); log('Alice CRESCEU! +2 no ataque neste turno.', 'good'); }
+      else { h.encolha = true; UI.fala(h.i, 'Encolha!', 'poder'); log('Alice ENCOLHEU: o próximo dano que ela receber vira 0.', 'good'); }
       break;
     }
     case 'baralho': {
-      h.usedGame.baralho = true; log('NÃO PASSAM DE UM BARALHO!', 'good');
+      h.usedGame.baralho = true; usou(h, key); log('NÃO PASSAM DE UM BARALHO!', 'good');
       for (const e of G.stage.filter(x => x.hp <= 3)) await creatureDefeated(e, h);
       break;
     }
-    case 'tambor': h.usedGame.tambor = true; log('TAMBOR CHEIO!'); for (const e of G.stage.slice()) await damageEnemy(h, e, 2, 'ability'); if (G.boss) await damageEnemy(h, G.boss, 2, 'ability'); break;
-    case 'tudo': h.usedGame.tudo = true; log('TUDO OU NADA!'); drawActions(h, 3, false); break;
-    case 'pe': case 'limpeza': { const x = await chooseHero(activeHeroes().filter(y => y.gotas > 0), 'De quem tirar 1 gota?', true); if (!x) return; h.usedTurn[key] = true; await removeGota(x, 1); break; }
+    case 'tambor': h.usedGame.tambor = true; usou(h, key); log('TAMBOR CHEIO!'); for (const e of G.stage.slice()) await damageEnemy(h, e, 2, 'ability'); if (G.boss) await damageEnemy(h, G.boss, 2, 'ability'); break;
+    case 'tudo': h.usedGame.tudo = true; usou(h, key); log('TUDO OU NADA!'); drawActions(h, 3, false); break;
+    case 'pe': case 'limpeza': { const x = await chooseHero(activeHeroes().filter(y => y.gotas > 0), 'De quem tirar 1 gota?', true); if (!x) return; h.usedTurn[key] = true; usou(h, key); ajuda(h, x); await removeGota(x, 1); break; }
     case 'carro': case 'super': {
       const x = await chooseHero(G.heroes.filter(y => y.borrao), 'Qual Borrão volta ao jogo?', true); if (!x) return;
-      h.usedGame[key] = true; x.gotas = 0;
+      h.usedGame[key] = true; usou(h, key); x.gotas = 0; ajuda(h, x);
       unBorrao(x, key === 'carro' ? x.hpMax : Math.min(3, x.hpMax), key === 'carro' ? 'foi salvo pelo Carro de Fuga' : 'foi limpo pela Super Borracha');
       break;
     }
-    case 'fiapoPe': h.usedRound.pe = true; await addStars(-1, 'Pé na Tábua'); break;
-    case 'fuga': h.usedGame.fuga = true; log('FUGA ÉPICA!', 'good'); await addStars(-G.stars, 'Fuga Épica'); for (const e of G.stage.slice()) await damageEnemy(h, e, 2, 'ability'); break;
-    case 'coracao': { const x = await chooseHero(activeHeroes(), 'Dom Coração: quem cura?', true); if (!x) return; h.usedTurn.coracao = true; healHero(x, G.donsDouble ? 4 : 2); break; }
+    case 'fiapoPe': h.usedRound.pe = true; usou(h, key); await addStars(-1, 'Pé na Tábua'); break;
+    case 'fuga': h.usedGame.fuga = true; usou(h, key); log('FUGA ÉPICA!', 'good'); await addStars(-G.stars, 'Fuga Épica'); for (const e of G.stage.slice()) await damageEnemy(h, e, 2, 'ability'); break;
+    case 'coracao': { const x = await chooseHero(activeHeroes(), 'Dom Coração: quem cura?', true); if (!x) return; h.usedTurn.coracao = true; usou(h, key); ajuda(h, x); healHero(x, G.donsDouble ? 4 : 2); break; }
   }
 }
